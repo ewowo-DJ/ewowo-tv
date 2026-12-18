@@ -50,7 +50,7 @@ scripts/*
 !scripts/release_beta.py
 !scripts/tests/
 !scripts/tests/*.py
-/supabase
+# /supabase  (ewowo: deze map hoort wel in de repo)
 /SUPPORTER_COSMETICS.md
 tv-samples
 HOME_UI_OPTIMIZATION_NOTES.local.md
