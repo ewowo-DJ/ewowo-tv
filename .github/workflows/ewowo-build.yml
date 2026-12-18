@@ -21,11 +21,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      EWOWO_VERSION_CODE: ${{ 2000 + github.run_number }}
-      EWOWO_VERSION_NAME: 1.0.${{ github.run_number }}
-
     steps:
+      - name: Versienummer
+        run: |
+          echo "EWOWO_VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "EWOWO_VERSION_NAME=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
       - name: Code ophalen
         uses: actions/checkout@v4
 
