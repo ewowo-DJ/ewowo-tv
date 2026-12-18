@@ -8,6 +8,7 @@ on:
     paths-ignore:
       - "**.md"
       - "supabase/**"
+      - ".github/workflows/supabase-wakker.yml"
   workflow_dispatch:
 
 permissions:

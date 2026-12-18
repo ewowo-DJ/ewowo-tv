@@ -1,0 +1,35 @@
+# ewowo: houdt het gratis Supabase-project wakker.
+# Supabase pauzeert gratis projecten na 7 dagen zonder gebruik; dit spreekt de database
+# elke 3 dagen even aan. Met de hand starten kan via Actions > "Supabase wakker houden" > Run workflow.
+name: Supabase wakker houden
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # om 06:17 UTC, elke 3 dagen
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Database aanspreken
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Geheime instellingen SUPABASE_URL / SUPABASE_ANON_KEY ontbreken" >&2; exit 1
+          fi
+          for i in 1 2 3; do
+            answer=$(curl -s -m 30 -X POST "${SUPABASE_URL%/}/rest/v1/rpc/watch_party_clock" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              -H "Content-Type: application/json" -d '{}')
+            if [[ "$answer" =~ ^[0-9]+$ ]]; then echo "Supabase is wakker (servertijd $answer)"; exit 0; fi
+            echo "Poging $i: onverwacht antwoord: $answer"; sleep 20
+          done
+          echo "Supabase antwoordt niet. Staat het project op pauze? Zet het aan in het Supabase-dashboard." >&2
+          exit 1
